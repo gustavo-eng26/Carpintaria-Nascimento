@@ -1,131 +1,178 @@
+// portifolio.js - Galeria com filtros, "Ver mais" e lightbox
+// Depende de js/portfolio-dados.js (lista PORTFOLIO_FOTOS)
+
 document.addEventListener('DOMContentLoaded', () => {
+    // ---------- Configurações fáceis de mudar ----------
+    const POR_PAGINA = 12;                 // quantas fotos aparecem por vez
+    const MOSTRAR_OUTROS_NO_TODOS = true;  // false = fotos "outros" só aparecem se você tiver um filtro para elas
+    const CATEGORIAS = [
+        { id: 'todos',      nome: 'Todos' },
+        { id: 'telhados',   nome: 'Telhados coloniais' },
+        { id: 'lazer',      nome: 'Pergolados e decks' },
+        { id: 'estruturas', nome: 'Estruturas' },
+        { id: 'detalhes',   nome: 'Detalhes e processo' }
+    ];
+    const LEGENDAS = {
+        telhados: 'Telhado colonial',
+        lazer: 'Pergolado e deck',
+        estruturas: 'Estrutura em madeira',
+        detalhes: 'Detalhes e processo',
+        outros: 'Obra Carpintaria Nascimento'
+    };
+    const ORDEM = ['telhados', 'estruturas', 'lazer', 'detalhes', 'outros']; // ordem no filtro "Todos"
+
+    // ---------- Elementos ----------
     const galleryContainer = document.getElementById('gallery-container');
+    const filtrosEl = document.getElementById('filtros');
+    const verMaisBtn = document.getElementById('ver-mais');
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
     const closeBtn = document.getElementById('close-lightbox');
     const prevBtn = document.getElementById('prev-lightbox');
     const nextBtn = document.getElementById('next-lightbox');
-
     const tabPhotosBtn = document.getElementById('tab-photos-btn');
     const tabVideosBtn = document.getElementById('tab-videos-btn');
     const photoSection = document.getElementById('photo-section');
     const videoSection = document.getElementById('video-section');
 
+    // ---------- Dados ----------
+    const fotos = (typeof PORTFOLIO_FOTOS !== 'undefined' ? PORTFOLIO_FOTOS : []).map(f => ({
+        n: f.n,
+        cat: f.cat || 'outros',
+        destaque: !!f.destaque,
+        src: `../imagens/portifolio (${f.n}).jpeg`
+    }));
+
+    let lista = [];
+    let mostrados = 0;
+    let filtroAtual = 'todos';
     let currentIndex = 0;
-    const allImages = [];
 
-    // Detecta as imagens numeradas no padrão "portifolio (N).jpeg"
-    // Ajuste o total se necessário; aqui detectamos até 999 para segurança.
-    const maxCheck = 999;
-    for (let i = 1; i <= maxCheck; i++) {
-        const relPath = `../imagens/portifolio (${i}).jpeg`;
-        // Não podemos verificar arquivos localmente no navegador sem requisição,
-        // então assumimos que os arquivos numerados existem até encontrarmos uma sequência vazia.
-        allImages.push({ src: relPath, alt: `Projeto ${i}`, number: i });
-    }
-
-    // Se preferir limitar a 135 (conforme conjunto atual), altere maxCheck ou filtre abaixo.
-    // Filtrar por existência não é trivial sem requisições; para performance, vamos limitar com base no que já existe no repositório.
-    // Reduzir para 135 conforme imagens presentes no repositório.
-    const images = allImages.slice(0, 135);
-
-    function renderGallery() {
-        if (!galleryContainer) return;
-        galleryContainer.innerHTML = '';
-        images.forEach((image, index) => {
-            const galleryItem = document.createElement('div');
-            galleryItem.className = 'aspect-square overflow-hidden rounded-3xl group relative gallery-item cursor-pointer';
-            galleryItem.innerHTML = `
-                <img src="${image.src}" alt="${image.alt}" class="w-full h-full object-cover transition-transform duration-500" loading="lazy">
-                <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                    <p class="text-white font-bold uppercase text-sm">Projeto nº ${image.number}</p>
-                </div>
-            `;
-            galleryItem.addEventListener('click', () => openLightbox(index));
-            galleryContainer.appendChild(galleryItem);
+    function montarLista(cat) {
+        let base = cat === 'todos'
+            ? fotos.filter(f => MOSTRAR_OUTROS_NO_TODOS || f.cat !== 'outros')
+            : fotos.filter(f => f.cat === cat);
+        // destaques primeiro; no "Todos", depois segue a ordem das categorias
+        return base.slice().sort((a, b) => {
+            if (a.destaque !== b.destaque) return a.destaque ? -1 : 1;
+            if (cat === 'todos') return ORDEM.indexOf(a.cat) - ORDEM.indexOf(b.cat);
+            return 0;
         });
     }
 
+    function contar(cat) {
+        return cat === 'todos'
+            ? fotos.filter(f => MOSTRAR_OUTROS_NO_TODOS || f.cat !== 'outros').length
+            : fotos.filter(f => f.cat === cat).length;
+    }
+
+    // ---------- Filtros ----------
+    function renderFiltros() {
+        if (!filtrosEl) return;
+        filtrosEl.innerHTML = '';
+        CATEGORIAS.forEach(c => {
+            const total = contar(c.id);
+            if (c.id !== 'todos' && total === 0) return;
+            const b = document.createElement('button');
+            b.type = 'button';
+            const ativo = c.id === filtroAtual;
+            b.className = 'px-5 py-2 rounded-full border text-xs md:text-sm font-semibold uppercase tracking-widest transition ' +
+                (ativo ? 'bg-amber-700 border-amber-500 text-white'
+                       : 'border-stone-700 text-stone-300 hover:border-amber-500 hover:text-white');
+            b.textContent = `${c.nome} (${total})`;
+            b.addEventListener('click', () => aplicarFiltro(c.id));
+            filtrosEl.appendChild(b);
+        });
+    }
+
+    function aplicarFiltro(cat) {
+        filtroAtual = cat;
+        lista = montarLista(cat);
+        mostrados = 0;
+        galleryContainer.innerHTML = '';
+        renderFiltros();
+        mostrarMais();
+    }
+
+    // ---------- Galeria (mural sem corte) ----------
+    function mostrarMais() {
+        const fim = Math.min(mostrados + POR_PAGINA, lista.length);
+        for (let i = mostrados; i < fim; i++) galleryContainer.appendChild(criarItem(lista[i], i));
+        mostrados = fim;
+        const restantes = lista.length - mostrados;
+        if (verMaisBtn) {
+            verMaisBtn.classList.toggle('hidden', restantes <= 0);
+            verMaisBtn.textContent = `Ver mais obras (${restantes})`;
+        }
+    }
+
+    function criarItem(foto, index) {
+        const item = document.createElement('div');
+        item.className = 'gallery-item break-inside-avoid mb-4 relative cursor-pointer group';
+        item.innerHTML = `
+            <img src="${foto.src}" alt="${LEGENDAS[foto.cat]}" class="w-full block min-h-[160px] bg-stone-800" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p class="text-white font-bold uppercase text-xs tracking-widest">${LEGENDAS[foto.cat]}</p>
+            </div>`;
+        item.addEventListener('click', () => openLightbox(index));
+        return item;
+    }
+
+    // ---------- Lightbox (navega dentro do filtro atual) ----------
     function openLightbox(index) {
         currentIndex = index;
-        const img = images[index];
-        lightboxImg.src = img.src;
-        lightboxCaption.textContent = `Projeto nº ${img.number} de ${images.length}`;
+        const foto = lista[index];
+        lightboxImg.src = foto.src;
+        lightboxCaption.textContent = `${LEGENDAS[foto.cat]} · ${index + 1} de ${lista.length}`;
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
         document.body.classList.add('overflow-hidden');
     }
-
     function closeLightboxModal() {
         lightbox.classList.add('hidden');
         lightbox.classList.remove('flex');
         document.body.classList.remove('overflow-hidden');
         lightboxImg.src = '';
     }
+    function showNextImage() { openLightbox((currentIndex + 1) % lista.length); }
+    function showPreviousImage() { openLightbox((currentIndex - 1 + lista.length) % lista.length); }
 
-    function showNextImage() {
-        currentIndex = (currentIndex + 1) % images.length;
-        openLightbox(currentIndex);
-    }
-
-    function showPreviousImage() {
-        currentIndex = (currentIndex - 1 + images.length) % images.length;
-        openLightbox(currentIndex);
-    }
-
+    // ---------- Vídeos ----------
     function renderVideoGrid() {
         const videoGrid = document.getElementById('video-grid');
         if (!videoGrid) return;
-
-        const videoFiles = [
-            'video (1).mp4',
-            'video (2).mp4',
-            'video (3).mp4',
-            'video (4).mp4',
-            'video (5).mp4',
-            'video (6).mp4',
-            'video7.mp4'
-        ];
-
+        const videoFiles = ['video (1).mp4', 'video (2).mp4', 'video (3).mp4', 'video (4).mp4', 'video (5).mp4', 'video (6).mp4', 'video7.mp4'];
         videoGrid.innerHTML = '';
         videoFiles.forEach((fileName, index) => {
             const videoCard = document.createElement('div');
             videoCard.className = 'bg-[var(--bg-gallery-card)] p-4 border border-stone-800 rounded-sm';
             videoCard.innerHTML = `
-                <video controls class="w-full rounded-lg mb-4 bg-black">
+                <video controls preload="none" class="w-full rounded-lg mb-4 bg-black">
                     <source src="../VIDEO/${fileName}" type="video/mp4">
                     Seu navegador não suporta vídeo HTML5.
                 </video>
                 <h4 class="text-white font-bold uppercase text-sm tracking-widest">Processo em Vídeo ${index + 1}</h4>
-                <p class="text-stone-400 text-xs mt-2">Acompanhe detalhes de acabamento e montagem da madeira.</p>
-            `;
+                <p class="text-stone-400 text-xs mt-2">Acompanhe detalhes de acabamento e montagem da madeira.</p>`;
             videoGrid.appendChild(videoCard);
         });
     }
 
-    // Lógica das Abas (Pastas)
+    // ---------- Abas (Fotos / Vídeos) ----------
     function setupTabs() {
         if (!tabPhotosBtn || !tabVideosBtn) return;
-
         tabPhotosBtn.addEventListener('click', () => {
             photoSection.classList.remove('hidden');
             videoSection.classList.add('hidden');
-            
-            // Pausa todos os vídeos ao sair da aba de vídeos
-            const allVideos = document.querySelectorAll('video');
-            allVideos.forEach(v => v.pause());
-            
+            document.querySelectorAll('video').forEach(v => v.pause());
             tabPhotosBtn.classList.add('text-amber-500', 'border-amber-500');
             tabPhotosBtn.classList.remove('text-stone-500');
             tabVideosBtn.classList.remove('text-amber-500', 'border-amber-500');
             tabVideosBtn.classList.add('text-stone-500');
         });
-
         tabVideosBtn.addEventListener('click', () => {
             videoSection.classList.remove('hidden');
             photoSection.classList.add('hidden');
-            
             tabVideosBtn.classList.add('text-amber-500', 'border-amber-500');
             tabVideosBtn.classList.remove('text-stone-500');
             tabPhotosBtn.classList.remove('text-amber-500', 'border-amber-500');
@@ -133,17 +180,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Event listeners
-    renderGallery();
+    // ---------- Início ----------
+    if (galleryContainer) {
+        galleryContainer.className = 'columns-1 sm:columns-2 lg:columns-3 gap-4';
+        if (!fotos.length) {
+            galleryContainer.innerHTML = '<p class="text-stone-400 text-center">Lista de fotos não encontrada (js/portfolio-dados.js).</p>';
+        } else {
+            aplicarFiltro('todos');
+        }
+    }
     renderVideoGrid();
     setupTabs();
+
+    if (verMaisBtn) verMaisBtn.addEventListener('click', mostrarMais);
     closeBtn.addEventListener('click', closeLightboxModal);
     prevBtn.addEventListener('click', showPreviousImage);
     nextBtn.addEventListener('click', showNextImage);
-
-    lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) closeLightboxModal();
-    });
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightboxModal(); });
 
     document.addEventListener('keydown', (e) => {
         if (lightbox.classList.contains('flex')) {
@@ -153,13 +206,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Lógica global e infalível para pausar outros vídeos ao dar play em um
-    document.addEventListener('play', function(e) {
+    // Deslizar o dedo no celular troca de foto
+    let toqueX = null;
+    lightbox.addEventListener('touchstart', (e) => { toqueX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        if (toqueX === null) return;
+        const dx = e.changedTouches[0].clientX - toqueX;
+        if (Math.abs(dx) > 50) (dx < 0 ? showNextImage : showPreviousImage)();
+        toqueX = null;
+    });
+
+    // Pausa os outros vídeos ao dar play em um
+    document.addEventListener('play', (e) => {
         if (e.target.tagName === 'VIDEO') {
-            const allVideos = document.querySelectorAll('video');
-            allVideos.forEach(video => {
-                if (video !== e.target) video.pause();
-            });
+            document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); });
         }
-    }, true); // O 'true' ativa a fase de captura, permitindo ouvir o evento 'play' que não borbulha
+    }, true);
 });

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classificar fotos do portfólio</title>
+<style>
+  body{margin:0;background:#111;color:#eee;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  header{padding:14px 12px 4px;text-align:center}
+  h1{font-size:1.05rem;margin:0 0 4px}
+  .sub{font-size:.85rem;color:#aaa}
+  #foto{max-width:92vw;max-height:58vh;border-radius:8px;margin-top:8px;background:#222}
+  #aviso{color:#f59e0b;min-height:1.2em;font-size:.9rem}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 12px}
+  button{background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:8px;padding:12px 16px;font-size:15px;cursor:pointer}
+  button.on{background:#b45309;border-color:#f59e0b}
+  button small{color:#bbb;margin-left:4px}
+  textarea{width:min(92vw,720px);height:180px;background:#1a1a1a;color:#ddd;border:1px solid #444;border-radius:8px;padding:8px;font-family:monospace;font-size:12px}
+  #saida{display:none;flex-direction:column;align-items:center;margin-bottom:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="contador"></h1>
+  <div class="sub">Teclas: 1 a 4 e 0 escolhem a categoria · S marca como destaque · ← volta · → pula</div>
+</header>
+
+<img id="foto" alt="">
+<div id="aviso"></div>
+
+<div class="row" id="cats"></div>
+<div class="row">
+  <button id="btnStar">⭐ Destaque <small>(S)</small></button>
+  <button id="btnPrev">← Voltar</button>
+  <button id="btnNext">Pular →</button>
+  <button id="btnGerar">Gerar lista</button>
+</div>
+
+<div id="saida">
+  <p class="sub">Copie tudo e cole na conversa com o Claude:</p>
+  <textarea id="texto" readonly></textarea>
+  <div class="row"><button id="btnCopiar">Copiar</button></div>
+</div>
+
+<script>
+const TOTAL = 135; // quantidade de fotos "portifolio (N).jpeg"
+const CATS = [
+  ['1', 'telhados',   'Telhados coloniais'],
+  ['2', 'lazer',      'Pergolados e decks'],
+  ['3', 'estruturas', 'Estruturas'],
+  ['4', 'detalhes',   'Detalhes e processo'],
+  ['0', 'outros',     'Outros']
+];
+
+let dados = {};
+let i = 1;
+try {
+  dados = JSON.parse(localStorage.getItem('classif') || '{}');
+  i = Number(localStorage.getItem('classif_i') || 1);
+} catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const foto = $('foto');
+
+function salvar() {
+  try {
+    localStorage.setItem('classif', JSON.stringify(dados));
+    localStorage.setItem('classif_i', String(i));
+  } catch (e) {}
+}
+
+function render() {
+  const feitas = Object.values(dados).filter(d => d.cat).length;
+  $('contador').textContent = `Foto ${i} de ${TOTAL} · classificadas: ${feitas}`;
+  $('aviso').textContent = '';
+  foto.src = encodeURI(`imagens/portifolio (${i}).jpeg`);
+  const atual = dados[i] || {};
+  $('cats').innerHTML = '';
+  CATS.forEach(([tecla, id, nome]) => {
+    const b = document.createElement('button');
+    b.innerHTML = `${nome}<small>(${tecla})</small>`;
+    if (atual.cat === id) b.classList.add('on');
+    b.onclick = () => escolher(id);
+    $('cats').appendChild(b);
+  });
+  $('btnStar').classList.toggle('on', !!atual.dest);
+  salvar();
+}
+
+function escolher(cat) {
+  dados[i] = { ...(dados[i] || {}), cat };
+  proxima();
+}
+function destaque() {
+  const d = dados[i] || {};
+  dados[i] = { ...d, dest: !d.dest };
+  render();
+}
+function proxima() { if (i < TOTAL) i++; render(); }
+function anterior() { if (i > 1) i--; render(); }
+
+foto.onerror = () => { $('aviso').textContent = 'Foto não encontrada na pasta imagens/ (use → para pular).'; };
+
+function gerar() {
+  const linhas = [];
+  for (let n = 1; n <= TOTAL; n++) {
+    const d = dados[n] || {};
+    linhas.push(`  { n: ${n}, cat: '${d.cat || 'outros'}'${d.dest ? ', destaque: true' : ''} },`);
+  }
+  $('texto').value = 'const PORTFOLIO_FOTOS = [\n' + linhas.join('\n') + '\n];';
+  $('saida').style.display = 'flex';
+  $('texto').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('btnStar').onclick = destaque;
+$('btnPrev').onclick = anterior;
+$('btnNext').onclick = proxima;
+$('btnGerar').onclick = gerar;
+$('btnCopiar').onclick = () => {
+  $('texto').select();
+  navigator.clipboard.writeText($('texto').value);
+  $('btnCopiar').textContent = 'Copiado!';
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA') return;
+  const c = CATS.find(([t]) => t === e.key);
+  if (c) return escolher(c[1]);
+  if (e.key === 's' || e.key === 'S') return destaque();
+  if (e.key === 'ArrowLeft') return anterior();
+  if (e.key === 'ArrowRight') return proxima();
+});
+
+render();
+</script>
+</body>
+</html>
