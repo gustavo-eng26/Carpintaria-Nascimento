@@ -234,3 +234,18 @@
     .hero__copy { padding-bottom: 0; }
     .hero__stage { align-self: center; min-height: 0; }
 }
+
+/* ---------- Mobile / tablet: foto em cima, menor, e topo mais compacto ---------- */
+@media (max-width: 991px) {
+    .hero { padding-top: 1.25rem; }
+    .hero__stage { order: -1; margin-top: 0; margin-bottom: 1.75rem; }
+    .cut--moldura {
+        width: 100%;
+        max-width: 420px;
+        aspect-ratio: 4 / 3;
+        max-height: 42vh;
+        margin-bottom: 0;
+    }
+    .cut { max-height: 42vh; }
+    .hero__copy { padding-bottom: 1rem; }
+}

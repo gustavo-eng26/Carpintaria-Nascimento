@@ -109,7 +109,7 @@ img, video, iframe {
 
     #main-nav {
         width: 100%;
-        display: flex !important;
+        display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: 0.75rem;
@@ -129,6 +129,28 @@ img, video, iframe {
 
     #main-nav .inline-flex {
         margin-left: 0;
+    }
+
+    /* Menu hambúrguer (ativado pelo common.js, que adiciona a classe "menu-js" no <html>) */
+    html.menu-js #main-nav { display: none; }
+    html.menu-js #main-nav.aberto {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 0.25rem;
+    }
+    html.menu-js #main-nav.aberto a {
+        flex: none;
+        min-width: 0;
+        padding: 0.85rem 0.5rem;
+        font-size: 0.85rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    html.menu-js #main-nav.aberto a.inline-flex {
+        align-self: center;
+        border-bottom: 0;
+        margin-top: 0.5rem;
     }
 
     .h-\[90vh\] {
@@ -168,4 +190,20 @@ img, video, iframe {
     .text-xl {
         font-size: 1.125rem;
     }
+}
+
+/* Cabeçalho: logo + botão hambúrguer */
+.nav-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+#nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border-radius: 0.5rem;
+    color: #fff; background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer;
+}
+#nav-toggle .ico-x { display: none; }
+#nav-toggle[aria-expanded="true"] .ico-bars { display: none; }
+#nav-toggle[aria-expanded="true"] .ico-x { display: block; }
+@media (min-width: 768px) {
+    #nav-toggle { display: none; }
+    .nav-top { width: auto; }
 }

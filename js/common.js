@@ -30,31 +30,46 @@ function initRevealOnScroll() {
   items.forEach(el => observer.observe(el));
 }
 
-/* ---- Menu mobile (mantido como estava) ---- */
+/* ---- Menu hambúrguer no celular ----
+   O botão é criado aqui, então não precisa mexer no HTML das páginas. */
 function initGlobalMobileMenu() {
-  const toggle = document.getElementById('nav-toggle');
+  const nav = document.querySelector('nav');
   const menu = document.getElementById('main-nav');
-  if (!toggle || !menu) return;
+  const brand = nav ? nav.querySelector(':scope > a') : null;
+  if (!nav || !menu || !brand) return;
 
-  toggle.addEventListener('click', () => {
-    const expanded = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!expanded));
-    menu.classList.toggle('hidden');
-  });
+  // agrupa logo + botão na mesma linha
+  const top = document.createElement('div');
+  top.className = 'nav-top';
+  nav.insertBefore(top, brand);
+  top.appendChild(brand);
 
-  document.addEventListener('click', (event) => {
-    if (!menu.classList.contains('hidden') && !menu.contains(event.target) && !toggle.contains(event.target)) {
-      menu.classList.add('hidden');
-      toggle.setAttribute('aria-expanded', 'false');
-    }
-  });
+  const toggle = document.createElement('button');
+  toggle.id = 'nav-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Abrir menu');
+  toggle.setAttribute('aria-controls', 'main-nav');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.innerHTML =
+    '<svg class="ico-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+    '<svg class="ico-x" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  top.appendChild(toggle);
 
-  menu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      if (window.innerWidth < 768) {
-        menu.classList.add('hidden');
-        toggle.setAttribute('aria-expanded', 'false');
-      }
-    });
+  document.documentElement.classList.add('menu-js');
+
+  const setOpen = (open) => {
+    menu.classList.toggle('aberto', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+
+  toggle.addEventListener('click', () => setOpen(!menu.classList.contains('aberto')));
+
+  // fecha ao clicar fora, ao escolher uma página ou apertar Esc
+  document.addEventListener('click', (e) => {
+    if (menu.classList.contains('aberto') && !menu.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
   });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth >= 768) setOpen(false); });
 }
