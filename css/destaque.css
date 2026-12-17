@@ -238,7 +238,7 @@
 /* ---------- Mobile / tablet: foto em cima, menor, e topo mais compacto ---------- */
 @media (max-width: 991px) {
     .hero { padding-top: 1.25rem; }
-    .hero__stage { order: -1; margin-top: 0; margin-bottom: 1.75rem; }
+    .hero__stage { order: 2; margin-top: 1.5rem; margin-bottom: 0; }
     .cut--moldura {
         width: 100%;
         max-width: 420px;
