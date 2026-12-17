@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carpintaria Nascimento | Especialista em Telhados Coloniais</title>
+
+    <!-- Ativa as animações de entrada (precisa vir antes do CSS) -->
+    <script>document.documentElement.classList.add('js')</script>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <!-- Links para os arquivos de estilos personalizados -->
@@ -12,13 +16,8 @@
     <link rel="stylesheet" href="css/servicos.css">
     <link rel="stylesheet" href="css/portifolio.css">
     <link rel="stylesheet" href="css/contato.css">
- 
-
-
-
+    <link rel="stylesheet" href="css/destaque.css">
 </head>
-
-
 <body class="bg-[var(--bg-body)] text-[var(--texto-principal)] selection:bg-amber-200">
 
     <!-- Header / Nav -->
@@ -43,64 +42,82 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <!-- Background Image com Overlay (Simulando madeira/obra) -->
-        <div class="absolute inset-0 bg-cover bg-center bg-fixed" style="background-image: url('imagens/fundo.jpeg'); background-attachment: fixed;"></div>
-        <div class="absolute inset-0 bg-black/60"></div>
+    <!-- Hero de apresentação -->
+    <section class="hero" id="inicio">
+        <div class="hero__shell">
+            <div class="hero__grid">
 
-        <!-- Conteúdo Hero -->
-        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center lg:text-left">
-            <div class="flex flex-col lg:flex-row items-center gap-12">
-                <!-- Imagem do projeto/identidade no lugar do logo de texto -->
-                <div class="lg:w-1/3 flex justify-center">
-                    <img src="imagens/fundo.jpeg" alt="Fundo Carpintaria Nascimento" class="h-96 w-full max-w-sm object-cover transition-all duration-300 shadow-2xl rounded-3xl ring-2 ring-amber-300/40">
-                </div>
-                
-                <div class="lg:w-2/3">
-                    <span class="inline-block text-[var(--cor-primaria)] font-semibold tracking-[0.2em] uppercase text-sm mb-4">
-                        Belo Horizonte • MG
-                    </span>
-                    <h1 class="text-4xl md:text-6xl text-[var(--texto-titulo)] mb-6 leading-tight">
-                        A Arte que Resiste ao Tempo e <span class="italic text-[var(--texto-suave)]">Embeleza seu Lar.</span>
+                <div class="hero__copy">
+                    <p class="eyebrow rv">Carpintaria | Belo Horizonte</p>
+                    <h1 class="hero__title rv" data-d="1">
+                        A arte que resiste ao tempo e <em>embeleza seu lar.</em>
                     </h1>
-                    <p class="text-lg md:text-xl text-[var(--texto-suave)] mb-10 leading-relaxed max-w-2xl">
-                        Em Belo Horizonte, onde a história e a arquitetura se entrelaçam, o Carpinteiro <strong class="text-[var(--texto-titulo)]">Jonas Nascimento</strong> eleva a construção de telhados coloniais a uma verdadeira arte. Anos de experiência moldando a madeira com precisão e tradição.
+                    <div class="rule"></div>
+                    <p class="hero__sub rv" data-d="2">
+                        O carpinteiro <strong class="text-white">Jonas Nascimento</strong> eleva a construção de telhados coloniais a uma verdadeira arte. Anos de experiência moldando a madeira com precisão e tradição.
                     </p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                        <a href="https://wa.me/553232998479831?text=Olá%20Jonas,%20vi%20seu%20site%20e%20gostaria%20de%20um%20orçamento%20especializado." class="bg-[var(--cor-botao)] hover:bg-[var(--cor-botao-hover)] text-white px-8 py-4 rounded-sm font-semibold transition-all transform hover:scale-105 shadow-lg">
-                            Solicitar Orçamento Especializado
-                        </a>
-                        <a href="html/portifolio.html" class="border border-stone-300 text-white hover:bg-white/10 px-8 py-4 rounded-sm font-semibold transition-all">
-                            Ver Portfólio de Obras
-                        </a>
+
+                    <div class="chips rv" data-d="2">
+                        <span class="chip">Telhados coloniais</span>
+                        <span class="chip">Madeiramento estrutural</span>
+                        <span class="chip">Pergolados e decks</span>
+                    </div>
+
+                    <div class="hero__btns rv" data-d="3">
+                        <a class="btn-ouro" href="https://wa.me/553232998479831?text=Olá%20Jonas,%20vi%20seu%20site%20e%20gostaria%20de%20um%20orçamento%20especializado." target="_blank" rel="noopener noreferrer">Solicitar orçamento</a>
+                        <a class="btn-borda" href="html/portifolio.html">Ver portfólio de obras</a>
+                    </div>
+
+                    <p class="hero__place rv" data-d="4">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"></path><circle cx="12" cy="10" r="2.4"></circle></svg>
+                        Belo Horizonte — Minas Gerais
+                    </p>
+                </div>
+
+                <div class="hero__stage">
+                    <span class="hero__glow" aria-hidden="true"></span>
+                    <span class="hero__arc" aria-hidden="true">
+                        <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1">
+                            <circle cx="200" cy="200" r="192" stroke-dasharray="700 500" stroke-linecap="round"></circle>
+                            <circle cx="200" cy="200" r="152" stroke-dasharray="360 580" stroke-linecap="round" opacity=".7"></circle>
+                        </svg>
+                    </span>
+
+                    <!-- Foto do Jonas. Se NÃO for recortada (sem fundo), troque class="cut" por class="cut cut--moldura" -->
+                    <img class="cut" src="imagens/imagem(136).jpg" alt="Jonas Nascimento trabalhando em estrutura de madeira" width="760" height="1000" fetchpriority="high" decoding="async">
+
+                    <div class="hero__tag rv" data-d="4">
+                        <b>Telhados Coloniais</b>
+                        <span>Nossa principal especialidade, com madeiras como Paraju e Angelim</span>
                     </div>
                 </div>
+
             </div>
+        </div>
+
+        <div class="hero__curve" aria-hidden="true">
+            <svg viewBox="0 0 1440 110" preserveAspectRatio="none"><path d="M0,110 C300,10 640,0 900,26 C1130,48 1300,86 1440,104 L1440,110 Z"></path></svg>
         </div>
     </section>
 
     <!-- Seção: Diferenciais para Parceiros (B2B) -->
     <section class="py-20 bg-[var(--bg-diferenciais)]">
         <div class="max-w-6xl mx-auto px-6">
-            <div class="text-center mb-16">
+            <div class="text-center mb-16 rv">
                 <h2 class="text-3xl md:text-4xl mb-4 text-stone-100">Parceria Técnica para Profissionais</h2>
                 <p class="text-stone-300 max-w-2xl mx-auto italic">Soluções robustas para arquitetos, engenheiros e construtoras que não abrem mão da perfeição técnica.</p>
             </div>
-            
+
             <div class="grid md:grid-cols-3 gap-12">
-                <!-- Diferencial 1 -->
-                <div class="border-l-4 border-amber-700 pl-6 py-2">
+                <div class="border-l-4 border-amber-700 pl-6 py-2 rv" data-d="1">
                     <h3 class="text-xl font-bold mb-3 uppercase tracking-tight text-stone-100">Leitura de Projetos</h3>
                     <p class="text-stone-300 leading-relaxed">Capacidade técnica para interpretar plantas complexas e executar madeiramentos estruturais com fidelidade absoluta ao projeto arquitetônico.</p>
                 </div>
-                <!-- Diferencial 2 -->
-                <div class="border-l-4 border-amber-700 pl-6 py-2">
+                <div class="border-l-4 border-amber-700 pl-6 py-2 rv" data-d="2">
                     <h3 class="text-xl font-bold mb-3 uppercase tracking-tight text-stone-100">Canteiro Organizado</h3>
                     <p class="text-stone-300 leading-relaxed">Gestão eficiente de resíduos e organização rigorosa, garantindo segurança e fluidez em obras de condomínios e áreas residenciais.</p>
                 </div>
-                <!-- Diferencial 3 -->
-                <div class="border-l-4 border-amber-700 pl-6 py-2">
+                <div class="border-l-4 border-amber-700 pl-6 py-2 rv" data-d="3">
                     <h3 class="text-xl font-bold mb-3 uppercase tracking-tight text-stone-100">Consultoria em Madeiras</h3>
                     <p class="text-stone-300 leading-relaxed">Suporte na escolha das melhores essências e tratamentos para cada ambiente, aliando estética colonial à máxima durabilidade.</p>
                 </div>
@@ -112,21 +129,21 @@
     <section id="servicos" class="py-24 bg-[var(--bg-servicos)]">
         <div class="max-w-6xl mx-auto px-6">
             <div class="flex flex-col lg:flex-row gap-16 items-center">
-                <div class="lg:w-1/2">
+                <div class="lg:w-1/2 rv-img">
                     <div class="relative overflow-hidden rounded-[2rem] shadow-2xl">
                         <img src="imagens/portifolio%20(49).jpeg" alt="Telhados Coloniais" class="w-full object-cover aspect-[4/3]">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
                     </div>
                 </div>
                 <div class="lg:w-1/2">
-                    <h2 class="text-3xl md:text-4xl mb-6 text-stone-100">Telhados Coloniais: A Arte que Resiste ao Tempo</h2>
-                    <p class="text-stone-300 mb-6 leading-relaxed">
+                    <h2 class="text-3xl md:text-4xl mb-6 text-stone-100 rv">Telhados Coloniais: A Arte que Resiste ao Tempo</h2>
+                    <p class="text-stone-300 mb-6 leading-relaxed rv" data-d="1">
                         Em Belo Horizonte, onde a história e a arquitetura se entrelaçam, um telhado colonial não é apenas uma cobertura, mas uma declaração de estilo e tradição.
                     </p>
-                    <p class="text-stone-300 mb-8 leading-relaxed">
+                    <p class="text-stone-300 mb-8 leading-relaxed rv" data-d="2">
                         Na Carpintaria Nascimento, o Carpinteiro <strong>Jonas Nascimento</strong> eleva a construção de telhados a uma verdadeira arte. Com anos de experiência, garantimos estruturas robustas e de uma beleza ímpar, que valorizam seu imóvel e honram o patrimônio mineiro.
                     </p>
-                    <ul class="space-y-3 mb-10">
+                    <ul class="space-y-3 mb-10 rv" data-d="3">
                         <li class="flex items-center gap-3 font-medium text-stone-200 italic">
                             <span class="w-6 h-[2px] bg-amber-700"></span> Madeiramento estrutural aparente
                         </li>
@@ -137,7 +154,7 @@
                             <span class="w-6 h-[2px] bg-amber-700"></span> Acabamento fino e proteção da madeira
                         </li>
                     </ul>
-                    <a href="html/servicos.html" class="inline-block border-b-2 border-amber-700 pb-1 font-bold uppercase tracking-widest text-stone-100 hover:text-amber-700 transition">Explorar outros serviços</a>
+                    <a href="html/servicos.html" class="inline-block border-b-2 border-amber-700 pb-1 font-bold uppercase tracking-widest text-stone-100 hover:text-amber-700 transition rv" data-d="4">Explorar outros serviços</a>
                 </div>
             </div>
         </div>
@@ -159,8 +176,8 @@
     </footer>
 
     <!-- Botão WhatsApp Flutuante -->
-    <a href="https://wa.me/553232998479831?text=Olá%20Jonas,%20vi%20seu%20site%20e%20gostaria%20de%20um%20orçamento%20para%20um%20projeto%20em%20madeira." 
-       target="_blank" 
+    <a href="https://wa.me/553232998479831?text=Olá%20Jonas,%20vi%20seu%20site%20e%20gostaria%20de%20um%20orçamento%20para%20um%20projeto%20em%20madeira."
+       target="_blank"
        rel="noopener noreferrer"
        class="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-[0_10px_25px_rgba(37,211,102,0.4)] hover:scale-110 transition-transform flex items-center justify-center group"
        aria-label="Contato via WhatsApp">
@@ -172,11 +189,5 @@
     <!-- Scripts JavaScript -->
     <script src="js/common.js" defer></script>
     <script src="js/index.js" defer></script>
-    <script src="js/servicos.js" defer></script>
-    <script src="js/portifolio.js" defer></script>
-    <script src="js/portifolio-new.js" defer></script>
-    <script src="js/sobre.js" defer></script>
-    <script src="js/contato.js" defer></script>
-    <script src="js/load-videos.js" defer></script>
 </body>
 </html>
