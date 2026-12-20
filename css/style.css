@@ -207,3 +207,80 @@ img, video, iframe {
     #nav-toggle { display: none; }
     .nav-top { width: auto; }
 }
+
+/* ---------- Animações ao rolar (usadas por todas as páginas, via common.js) ---------- */
+:root { --ease-suave: cubic-bezier(.22, .61, .36, 1); }
+.js .rv {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .75s var(--ease-suave), transform .75s var(--ease-suave);
+}
+.js .rv-img {
+    opacity: 0;
+    transform: translateY(24px) scale(.99);
+    transition: opacity .95s var(--ease-suave), transform .95s var(--ease-suave);
+}
+.js .rv.in, .js .rv-img.in { opacity: 1; transform: none; }
+.js .rv[data-d="1"] { transition-delay: .07s; }
+.js .rv[data-d="2"] { transition-delay: .14s; }
+.js .rv[data-d="3"] { transition-delay: .21s; }
+.js .rv[data-d="4"] { transition-delay: .28s; }
+@media (prefers-reduced-motion: reduce) {
+    .js .rv, .js .rv-img { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
+/* =========================================================
+   PÁGINAS INTERNAS (serviços, portfólio, sobre, contato)
+   Visual limpo, fundo liso e sem fotos de fundo.
+   A home é reconhecida por ter o bloco ".hero", então não é afetada.
+   Para desfazer tudo: apague este bloco inteiro.
+   ========================================================= */
+body:not(:has(.hero)) {
+    --fundo-pagina: #14100c;
+    --fundo-bloco: #1c1611;
+    --fundo-bloco-hover: #241c15;
+    --linha: rgba(224, 189, 143, 0.14);
+    --bronze: #9a6b35;
+    --bronze-claro: #c08e57;
+    --ouro-texto: #e0bd8f;
+
+    --bg-body: var(--fundo-pagina);
+    --bg-card: var(--fundo-bloco);
+    --bg-card-hover: var(--fundo-bloco-hover);
+    --bg-form-container: var(--fundo-bloco);
+    --bg-gallery-card: var(--fundo-bloco);
+    --bg-input: #100c09;
+    --border-input: #3a2e24;
+    --texto-principal: #e9e1d6;
+    --texto-titulo: #f8f2e9;
+    --texto-suave: #b8aa98;
+
+    background: var(--fundo-pagina) !important;
+    background-image: none !important;
+}
+
+/* Faixa do título de cada página: cor lisa no lugar da foto */
+body:not(:has(.hero)) section.relative.overflow-hidden {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+    background: #18120d;
+    border-bottom: 1px solid var(--linha);
+}
+body:not(:has(.hero)) section.relative.overflow-hidden > .absolute {
+    background: none !important;
+    background-image: none !important;
+}
+
+/* Seções e blocos */
+body:not(:has(.hero)) section.bg-stone-900 { background-color: var(--fundo-pagina); }
+body:not(:has(.hero)) section .bg-stone-900\/40 { background-color: var(--fundo-bloco); }
+body:not(:has(.hero)) section .bg-stone-900\/60 { background-color: #19130e; }
+body:not(:has(.hero)) section .border-stone-700,
+body:not(:has(.hero)) section .border-stone-800 { border-color: var(--linha); }
+
+/* Cores de destaque mais suaves (bronze e dourado claro em vez do laranja forte) */
+body:not(:has(.hero)) section .text-amber-500 { color: var(--ouro-texto); }
+body:not(:has(.hero)) section .border-amber-500 { border-color: var(--bronze-claro); }
+body:not(:has(.hero)) section .bg-amber-700 { background-color: var(--bronze); }
+body:not(:has(.hero)) section .hover\:bg-amber-800:hover { background-color: var(--bronze-claro); }
+body:not(:has(.hero)) section .focus\:border-amber-700:focus { border-color: var(--bronze-claro); }

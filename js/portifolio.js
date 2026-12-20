@@ -10,7 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'telhados',   nome: 'Telhados coloniais' },
         { id: 'lazer',      nome: 'Pergolados e decks' },
         { id: 'estruturas', nome: 'Estruturas' },
-        { id: 'detalhes',   nome: 'Detalhes e processo' }
+        { id: 'detalhes',   nome: 'Detalhes e processo' },
+        { id: 'outros',     nome: 'Outros' }
     ];
     const LEGENDAS = {
         telhados: 'Telhado colonial',
