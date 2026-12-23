@@ -42,13 +42,31 @@ document.addEventListener('DOMContentLoaded', () => {
         n: f.n,
         cat: f.cat || 'outros',
         destaque: !!f.destaque,
-        src: `../imagens/portifolio (${f.n}).jpeg`
+        obra: f.obra || null,
+        legenda: f.legenda || LEGENDAS[f.cat || 'outros'],
+        alt: f.alt || LEGENDAS[f.cat || 'outros'],
+        src: f.arquivo ? `../imagens/${f.arquivo}` : `../imagens/portifolio (${f.n}).jpeg`
     }));
 
     let lista = [];
     let mostrados = 0;
     let filtroAtual = 'todos';
     let currentIndex = 0;
+    const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealObserver = !movimentoReduzido && 'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const item = entry.target;
+                item.classList.add('in');
+                revealObserver.unobserve(item);
+                setTimeout(() => {
+                    item.classList.remove('rv', 'in');
+                    item.style.transitionDelay = '';
+                }, 1300);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
+        : null;
 
     function montarLista(cat) {
         let base = cat === 'todos'
@@ -56,6 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
             : fotos.filter(f => f.cat === cat);
         // destaques primeiro; no "Todos", depois segue a ordem das categorias
         return base.slice().sort((a, b) => {
+            if (a.obra !== b.obra) return a.obra ? 1 : -1;
+            if (a.obra) return 0;
             if (a.destaque !== b.destaque) return a.destaque ? -1 : 1;
             if (cat === 'todos') return ORDEM.indexOf(a.cat) - ORDEM.indexOf(b.cat);
             return 0;
@@ -91,6 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filtroAtual = cat;
         lista = montarLista(cat);
         mostrados = 0;
+        if (revealObserver) revealObserver.disconnect();
         galleryContainer.innerHTML = '';
         renderFiltros();
         mostrarMais();
@@ -111,11 +132,17 @@ document.addEventListener('DOMContentLoaded', () => {
     function criarItem(foto, index) {
         const item = document.createElement('div');
         item.className = 'gallery-item break-inside-avoid mb-4 relative cursor-pointer group';
+        item.setAttribute('aria-label', `${foto.alt}. Abrir imagem ampliada.`);
         item.innerHTML = `
-            <img src="${foto.src}" alt="${LEGENDAS[foto.cat]}" class="w-full block min-h-[160px] bg-stone-800" loading="lazy">
+            <img src="${foto.src}" alt="${foto.alt}" class="w-full block min-h-[160px] bg-stone-800" loading="lazy">
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                <p class="text-white font-bold uppercase text-xs tracking-widest">${LEGENDAS[foto.cat]}</p>
+                <p class="text-white font-bold uppercase text-xs tracking-widest">${foto.obra ? `Obra ${foto.obra} · ` : ''}${foto.legenda}</p>
             </div>`;
+        if (revealObserver && item.getBoundingClientRect().top > window.innerHeight * 0.92) {
+            item.classList.add('rv');
+            item.style.transitionDelay = `${(index % 3) * 0.12}s`;
+            revealObserver.observe(item);
+        }
         item.addEventListener('click', () => openLightbox(index));
         return item;
     }
@@ -125,7 +152,8 @@ document.addEventListener('DOMContentLoaded', () => {
         currentIndex = index;
         const foto = lista[index];
         lightboxImg.src = foto.src;
-        lightboxCaption.textContent = `${LEGENDAS[foto.cat]} · ${index + 1} de ${lista.length}`;
+        lightboxImg.alt = foto.alt;
+        lightboxCaption.textContent = `${foto.obra ? `Obra ${foto.obra} · ` : ''}${foto.legenda} · ${index + 1} de ${lista.length}`;
         lightbox.classList.remove('hidden');
         lightbox.classList.add('flex');
         document.body.classList.add('overflow-hidden');
@@ -143,18 +171,30 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderVideoGrid() {
         const videoGrid = document.getElementById('video-grid');
         if (!videoGrid) return;
-        const videoFiles = ['video (1).mp4', 'video (2).mp4', 'video (3).mp4', 'video (4).mp4', 'video (5).mp4', 'video (6).mp4', 'video7.mp4'];
+        const videoFiles = [
+            ...['video (1).mp4', 'video (2).mp4', 'video (3).mp4', 'video (4).mp4', 'video (5).mp4', 'video (6).mp4', 'video7.mp4']
+                .map((fileName, index) => ({
+                    fileName,
+                    title: `Processo em Vídeo ${index + 1}`,
+                    description: 'Acompanhe detalhes de acabamento e montagem da madeira.'
+                })),
+            {
+                fileName: 'obra-rosilene.mp4',
+                title: 'Obra Rosilene',
+                description: 'Registro em vídeo da obra Rosilene.'
+            }
+        ];
         videoGrid.innerHTML = '';
-        videoFiles.forEach((fileName, index) => {
+        videoFiles.forEach(({ fileName, title, description }) => {
             const videoCard = document.createElement('div');
             videoCard.className = 'bg-[var(--bg-gallery-card)] p-4 border border-stone-800 rounded-sm';
             videoCard.innerHTML = `
-                <video controls preload="none" class="w-full rounded-lg mb-4 bg-black">
+                <video controls preload="metadata" class="w-full rounded-lg mb-4 bg-black">
                     <source src="../VIDEO/${fileName}" type="video/mp4">
                     Seu navegador não suporta vídeo HTML5.
                 </video>
-                <h4 class="text-white font-bold uppercase text-sm tracking-widest">Processo em Vídeo ${index + 1}</h4>
-                <p class="text-stone-400 text-xs mt-2">Acompanhe detalhes de acabamento e montagem da madeira.</p>`;
+                <h4 class="text-white font-bold uppercase text-sm tracking-widest">${title}</h4>
+                <p class="text-stone-400 text-xs mt-2">${description}</p>`;
             videoGrid.appendChild(videoCard);
         });
     }
